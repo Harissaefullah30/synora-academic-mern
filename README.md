@@ -1,7 +1,18 @@
 # SYNORA Academic (Versi MERN)
 
-Proyek individu oleh **Haris Rizki Saefullah** (NIM `240511047`)  
-Program Studi Teknik Informatika — **Universitas Muhammadiyah Cirebon**
+Proyek kelompok untuk memenuhi tugas mata kuliah **Pemrograman Berbasis Platform**.
+
+**Disusun oleh Kelompok 3**
+- Haris Rizki Saefullah (240511047)
+- Salwa Della Amalia (240511150)
+- Najwa Pinasti (240511153)
+- Nadhiya Auliyah Ramadhani (240511160)
+- Rimawati (240511184)
+
+Dosen Pengampu: Dr. Sugiyanto  
+Mata Kuliah: Pemrograman Berbasis Platform  
+Program Studi S1 Teknik Informatika, Fakultas Teknik  
+Universitas Muhammadiyah Cirebon, 2026
 
 ## Deskripsi Singkat
 
