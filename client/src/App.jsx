@@ -13,6 +13,7 @@ import LibraryPage from './pages/LibraryPage.jsx';
 import MemoriesPage from './pages/MemoriesPage.jsx';
 import CommunicationPage from './pages/CommunicationPage.jsx';
 import ClassSpinPage from './pages/ClassSpinPage.jsx';
+import PmbPage from './pages/PmbPage.jsx';
 import ComingSoonPage from './pages/ComingSoonPage.jsx';
 import { applyTheme } from './utils/synora.js';
 
@@ -160,21 +161,7 @@ export default function App() {
             <DashboardPage ctx={ctx} onLogout={handleLogout} onToast={addToast} />
           )}
         />
-        <Route
-          path="/pmb-daftar"
-          element={
-            <div className="login-page">
-              <div className="card" style={{ maxWidth: 460, textAlign: 'center', padding: 32 }}>
-                <i className="bi bi-hourglass-split" style={{ fontSize: 36, color: 'var(--terracotta)' }} />
-                <h2 style={{ margin: '12px 0 6px' }}>Pendaftaran PMB — Segera Hadir</h2>
-                <p className="muted">Modul PMB akan tersedia pada tahap lanjutan.</p>
-                <a href="/" className="btn btn-primary mt">
-                  Kembali ke Login
-                </a>
-              </div>
-            </div>
-          }
-        />
+        <Route path="/pmb-daftar" element={<PmbPage />} />
         <Route path="*" element={<Navigate to={ctx ? '/dashboard' : '/'} replace />} />
       </Routes>
       <Toast toasts={toasts} />
