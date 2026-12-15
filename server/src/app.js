@@ -13,6 +13,7 @@ import communicationRoutes from './routes/communicationRoutes.js';
 import classSpinRoutes from './routes/classSpinRoutes.js';
 import tugasRoutes from './routes/tugasRoutes.js';
 import pmbRoutes from './routes/pmbRoutes.js';
+import pmbPortalRoutes from './routes/pmbPortalRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -31,6 +32,7 @@ export function createApp() {
 
   app.use('/api/auth', authRoutes);
   app.use('/api/pmb', pmbRoutes);
+  app.use('/api/pmb', pmbPortalRoutes);
   app.use('/api/users', usersRoutes);
   app.use('/api/events', calendarRoutes);
   app.use('/api/attendance', attendanceRoutes);
