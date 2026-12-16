@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import Applicant from '../models/PmbApplicant.js';
+import Config from '../models/PmbConfig.js';
 
 const router = Router();
 // Secret berbeda, supaya token pendaftar tidak bisa membuka fitur akun kampus
@@ -33,6 +34,22 @@ async function sendCode(email, name, code) {
   if (!r.ok) throw new Error(`Gagal mengirim email (${r.status})`);
 }
 
+router.get('/periods', async (_req, res, next) => {
+  try {
+    const cfg = await Config.findOne({ key: 'main' });
+    const today = new Date().toISOString().slice(0, 10);
+    const list = [];
+    for (const p of cfg?.periods || []) {
+      if (today < p.start || today > p.end) continue;
+      if (p.quota && (await Applicant.countDocuments({ period: p.pid })) >= p.quota) continue;
+      list.push({ id: p.pid, program_name: p.program, name: p.name, level: '', faculty_name: '' });
+    }
+    res.json({ configured: !!cfg?.periods.length, periods: list });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post('/otp', async (req, res, next) => {
   try {
     const email = clean(req.body?.email).toLowerCase();
@@ -52,7 +69,7 @@ router.post('/otp', async (req, res, next) => {
     await sendCode(email, full_name, code);
     a.otpSentAt = new Date();
     await a.save();
-    res.json({ ok: true });
+    res.json({ ok: true, expires_in: 300, resend_in: 60 });
   } catch (err) {
     next(err);
   }
@@ -91,11 +108,30 @@ router.post('/register', async (req, res, next) => {
     }
     const a = await Applicant.findById(id);
     if (!a) return fail(res, 404, 'Data pendaftar tidak ditemukan.');
-    for (const key of ['phone', 'birth_date', 'school', 'program', 'address']) {
-      const value = clean(req.body?.[key]);
-      if (!value) return fail(res, 400, 'Semua data diri wajib diisi.');
-      a[key] = value;
+    if (a.reg_number) return fail(res, 409, `Email ini sudah terdaftar: ${a.reg_number}`);
+    const password = String(req.body?.password || '');
+    if (password.length < 8 || password.length > 72 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      return fail(res, 400, 'Kata sandi minimal 8 karakter, mengandung huruf dan angka.');
     }
+    if (!clean(req.body?.period_id)) return fail(res, 400, 'Pilih program studi.');
+    const cfg = await Config.findOne({ key: 'main' });
+    const picked = clean(req.body.period_id);
+    a.program = picked;
+    if (cfg?.periods.length) {
+      const today = new Date().toISOString().slice(0, 10);
+      const p = cfg.periods.find((x) => x.pid === picked && today >= x.start && today <= x.end);
+      if (!p) return fail(res, 400, 'Periode pendaftaran tidak dibuka.');
+      if (p.quota && (await Applicant.countDocuments({ period: p.pid })) >= p.quota) return fail(res, 409, 'Kuota periode ini sudah penuh.');
+      a.period = p.pid;
+      a.program = `${p.program} (${p.name})`;
+    }
+    for (const key of ['gender', 'phone', 'birth_place', 'birth_date', 'address', 'school', 'school_major', 'grad_year']) {
+      const from = { school: 'school_origin' }[key] || key;
+      a[key] = clean(req.body?.data?.[from]);
+    }
+    if (req.body?.consent !== true) return fail(res, 400, 'Persetujuan data wajib dicentang.');
+    a.consentAt = new Date();
+    a.passwordHash = await bcrypt.hash(password, 10);
     a.reg_number ||= `PMB-${new Date().getFullYear()}-${String(a._id).slice(-6).toUpperCase()}`;
     await a.save();
     res.json({ reg_number: a.reg_number });
